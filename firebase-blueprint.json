@@ -1,0 +1,726 @@
+{
+  "entities": {
+    "PrivateUser": {
+      "title": "PrivateUser",
+      "description": "Private user account profile containing owner-only PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32
+        },
+        "phoneHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "avatar": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "recoveryCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "phone", "phoneHash", "createdAt", "updatedAt"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public non-PII profile directory entry for peer discovery.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "avatar": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "isOnline": {
+          "type": "boolean"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "handle", "isOnline", "isPublic", "createdAt", "updatedAt"]
+    },
+    "PhoneLookup": {
+      "title": "PhoneLookup",
+      "description": "One-way SHA-256 hashed phone lookup entry pointing to a user UID without exposing raw PII in collection queries.",
+      "type": "object",
+      "properties": {
+        "phoneHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "avatar": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["phoneHash", "uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserGroupRef": {
+      "title": "UserGroupRef",
+      "description": "Per-user membership index referencing a group chat owned by the user.",
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "addedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "member"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["groupId", "ownerUid", "addedByUid", "role", "createdAt", "updatedAt"]
+    },
+    "DirectChat": {
+      "title": "DirectChat",
+      "description": "One-to-one direct chat thread between two authenticated participants.",
+      "type": "object",
+      "properties": {
+        "chatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participants": {
+          "type": "array",
+          "description": "Strictly 2 participant UIDs."
+        },
+        "lastMessage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "lastSenderUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "typingUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "channels": {
+          "type": "array",
+          "description": "Custom room/channel tabs inside the chat (max 15)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["chatId", "participants", "lastMessage", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Text or compressed Base64/external URL media message inside a direct chat.",
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chatId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "participants": {
+          "type": "array",
+          "description": "Copy of the 2 participant UIDs from parent chat for secure list queries."
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "mediaDataUrl": {
+          "type": "string",
+          "maxLength": 380000
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["none", "image", "video", "audio", "document"]
+        },
+        "channel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "replyTo": {
+          "type": "object",
+          "description": "Quoted message snippet { messageId, senderName, textSnippet }."
+        },
+        "reactions": {
+          "type": "object",
+          "description": "Map of emoji string to array of participant UIDs."
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "pollJson": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "mentions": {
+          "type": "array",
+          "description": "List of mentioned UIDs or display handles (max 10)."
+        },
+        "hiddenForUids": {
+          "type": "array",
+          "description": "List of UIDs who deleted this message only for themselves."
+        },
+        "isEdited": {
+          "type": "boolean"
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "messageId",
+        "chatId",
+        "senderUid",
+        "senderName",
+        "participants",
+        "text",
+        "mediaType",
+        "isEdited",
+        "deleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GroupChat": {
+      "title": "GroupChat",
+      "description": "Group chat room metadata with creator ownership and bounded member UIDs.",
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "creatorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "avatar": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "memberUids": {
+          "type": "array",
+          "description": "Bounded list of member UIDs (max 25)."
+        },
+        "lastMessage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "typingUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "channels": {
+          "type": "array",
+          "description": "Custom room/channel tabs inside the group (max 15)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["groupId", "name", "creatorUid", "memberUids", "lastMessage", "createdAt", "updatedAt"]
+    },
+    "GroupMember": {
+      "title": "GroupMember",
+      "description": "Membership record for a user inside a group chat.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "member"]
+        },
+        "addedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "addedByUid", "createdAt", "updatedAt"]
+    },
+    "GroupMessage": {
+      "title": "GroupMessage",
+      "description": "Message sent within a group chat.",
+      "type": "object",
+      "properties": {
+        "messageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "groupId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "groupMemberUids": {
+          "type": "array",
+          "description": "Bounded list of member UIDs (max 25) copied from group at send time."
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "mediaDataUrl": {
+          "type": "string",
+          "maxLength": 380000
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["none", "image", "video", "audio", "document"]
+        },
+        "channel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "replyTo": {
+          "type": "object",
+          "description": "Quoted message snippet { messageId, senderName, textSnippet }."
+        },
+        "reactions": {
+          "type": "object",
+          "description": "Map of emoji string to array of member UIDs."
+        },
+        "isPinned": {
+          "type": "boolean"
+        },
+        "pinnedByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "pollJson": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "mentions": {
+          "type": "array",
+          "description": "List of mentioned UIDs or display handles (max 10)."
+        },
+        "hiddenForUids": {
+          "type": "array",
+          "description": "List of UIDs who deleted this message only for themselves."
+        },
+        "isEdited": {
+          "type": "boolean"
+        },
+        "deleted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "messageId",
+        "groupId",
+        "senderUid",
+        "senderName",
+        "groupMemberUids",
+        "text",
+        "mediaType",
+        "isEdited",
+        "deleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyWorkspace": {
+      "title": "StudyWorkspace",
+      "description": "Shared study & productivity state (Pomodoro, To-Do, Notes, Whiteboard, Flashcards, Countdown, Schedule) per chat or group.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "pomodoro": {
+          "type": "object",
+          "description": "Shared Pomodoro state { mode, durationSec, remainingSec, isRunning, updatedAtMs, completedSessions, studyMinutesTotal }."
+        },
+        "examCountdown": {
+          "type": "object",
+          "description": "Exam target { title, targetDateMs }."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 15000
+        },
+        "todosJson": {
+          "type": "string",
+          "maxLength": 25000
+        },
+        "flashcardsJson": {
+          "type": "string",
+          "maxLength": 35000
+        },
+        "scheduleJson": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "whiteboardJson": {
+          "type": "string",
+          "maxLength": 150000
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["workspaceId", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "WebRTC voice/video call session and SDP offer/answer signaling document.",
+      "type": "object",
+      "properties": {
+        "callId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fromUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "toUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fromName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "fromAvatar": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "participants": {
+          "type": "array",
+          "description": "Strictly 2 UIDs: [fromUid, toUid]."
+        },
+        "callType": {
+          "type": "string",
+          "enum": ["voice", "video"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ringing", "connected", "ended"]
+        },
+        "offer": {
+          "type": "object",
+          "description": "Native SDP offer map { type, sdp }."
+        },
+        "answer": {
+          "type": "object",
+          "description": "Native SDP answer map { type, sdp }."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "callId",
+        "fromUid",
+        "toUid",
+        "fromName",
+        "participants",
+        "callType",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CallIceCandidate": {
+      "title": "CallIceCandidate",
+      "description": "WebRTC ICE candidate exchanged between call participants.",
+      "type": "object",
+      "properties": {
+        "candidateId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participants": {
+          "type": "array",
+          "description": "Copy of the 2 participant UIDs from parent call."
+        },
+        "candidate": {
+          "type": "object",
+          "description": "Native WebRTC ICE candidate map { candidate, sdpMid, sdpMLineIndex }."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["candidateId", "senderUid", "participants", "candidate", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PrivateUser" },
+      "description": "Private user account documents strictly owned by userId."
+    },
+    "/users/{userId}/groupRefs/{groupId}": {
+      "schema": { "$ref": "#/entities/UserGroupRef" },
+      "description": "Index of groups joined by userId for safe list queries."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Non-PII public profile directory entries."
+    },
+    "/phoneLookup/{phoneHash}": {
+      "schema": { "$ref": "#/entities/PhoneLookup" },
+      "description": "Hashed phone lookup documents without list access."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/DirectChat" },
+      "description": "1:1 direct chat threads gated by 2-element participants array."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Messages inside a 1:1 direct chat thread."
+    },
+    "/chats/{chatId}/workspace/{docId}": {
+      "schema": { "$ref": "#/entities/StudyWorkspace" },
+      "description": "Shared study workspace state for a 1:1 chat thread."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/GroupChat" },
+      "description": "Group chat metadata gated by membership subcollection."
+    },
+    "/groups/{groupId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/GroupMember" },
+      "description": "Group membership documents serving as Master Gate."
+    },
+    "/groups/{groupId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GroupMessage" },
+      "description": "Messages inside a group chat room."
+    },
+    "/groups/{groupId}/workspace/{docId}": {
+      "schema": { "$ref": "#/entities/StudyWorkspace" },
+      "description": "Shared study workspace state for a group chat."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "Active and historical WebRTC call signaling sessions."
+    },
+    "/calls/{callId}/candidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/CallIceCandidate" },
+      "description": "WebRTC ICE candidates for a call session."
+    }
+  }
+}

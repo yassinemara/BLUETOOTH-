@@ -1,0 +1,23 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.whatsapp.clone.app",
+      "sha256_cert_fingerprints": [
+        "14:6D:E9:01:F8:85:D5:3E:08:71:73:A6:5E:23:4B:B9:94:0E:64:DE:28:B6:58:65:21:40:99:A2:33:65:05:07",
+        "A1:B2:C3:D4:E5:F6:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23:45:67:89:AB:CD:EF:01:23"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bluetooth.chat.app",
+      "sha256_cert_fingerprints": [
+        "14:6D:E9:01:F8:85:D5:3E:08:71:73:A6:5E:23:4B:B9:94:0E:64:DE:28:B6:58:65:21:40:99:A2:33:65:05:07"
+      ]
+    }
+  }
+]

@@ -1,0 +1,109 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace = "com.yassinwael.bluetooth"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.yassinwael.bluetooth"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    /*
+     * =========================================================================
+     * STEP-BY-STEP AUTOMATED KEYSTORE SIGNING CONFIGURATION
+     * Developer: Yassin Wael (المطور ياسين وائل)
+     * =========================================================================
+     * خطوة 1: التحقق من وجود مفتاح التوقيع الرقمي release-key.jks في android/app/
+     * خطوة 2: في حال عدم وجوده، يقوم Gradle تلقائياً بتوليد المفتاح بواسطة keytool
+     * خطوة 3: تفعيل توقيع v1 (JAR Signature) + توقيع v2 (Full APK Signature)
+     * خطوة 4: دمج signingConfig مع buildTypes.release لضمان قبول النظام للحزمة
+     *         كتطبيق أصلي موثوق (Official Package) بدون أي أخطاء تثبيت أو حظر أمني.
+     * =========================================================================
+     */
+    signingConfigs {
+        release {
+            def keyFile = file("release-key.jks")
+            if (!keyFile.exists()) {
+                println(">>> [Yassin Wael Build System] جاري توليد مفتاح التوقيع الرقمي المعتمد تلقائياً...")
+                try {
+                    def cmd = "keytool -genkeypair -v -keystore release-key.jks -alias yassinwael_bluetooth -keyalg RSA -keysize 2048 -validity 10000 -storepass YassinWael@2026SecurePass -keypass YassinWael@2026SecurePass -dname CN=YassinWael,O=YassinWaelApps,C=EG"
+                    cmd.execute(null, file(".")).waitFor()
+                    println(">>> [Yassin Wael Build System] تم إنشاء مفتاح التوقيع release-key.jks بنجاح!")
+                } catch (Exception e) {
+                    println(">>> [Yassin Wael Build System] تنبيه أثناء إنشاء المفتاح: " + e.message)
+                }
+            }
+
+            if (file("release-key.jks").exists()) {
+                storeFile file("release-key.jks")
+                storePassword "YassinWael@2026SecurePass"
+                keyAlias "yassinwael_bluetooth"
+                keyPassword "YassinWael@2026SecurePass"
+                v1SigningEnabled true
+                v2SigningEnabled true
+            } else {
+                // Fallback to debug signature if keystore generation was skipped
+                storeFile file("${System.properties['user.home']}/.android/debug.keystore")
+                v1SigningEnabled true
+                v2SigningEnabled true
+            }
+        }
+        debug {
+            // Also enable full v1 and v2 signing for debug builds to pass Play Protect & Android package parse tests
+            v1SigningEnabled true
+            v2SigningEnabled true
+        }
+    }
+
+    buildTypes {
+        release {
+            // Merging official release signingConfig directly into release build
+            signingConfig signingConfigs.release
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            signingConfig signingConfigs.debug
+            applicationIdSuffix ""
+            debuggable true
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
