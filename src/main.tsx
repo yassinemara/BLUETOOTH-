@@ -1,3 +1,5 @@
+import { initOTA } from './utils/updater';
+initOTA();
 /// <reference types="vite/client" />
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -14,7 +16,7 @@ console.log(
 );
 
 // Service Worker management for offline PWA support, Background Sync & Auto-Update
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && !(window as any).Capacitor?.isNativePlatform()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js')
       .then(async (reg) => {
