@@ -16158,7 +16158,7 @@ export default function App() {
 
         {/* PWA Installation Instructions Modal (OS-Aware Desktop & Mobile) */}
         <AnimatePresence>
-          {showPwaInstallModal && (
+          {false && showPwaInstallModal && (
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
